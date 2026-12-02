@@ -1,0 +1,25 @@
+name: import-sellowiana-images
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://demo.paluba3d.pages.dev/rd/demo/ozon/mayaca_sellowiana
+          mkdir -p mayaca_sellowiana
+          curl -fsSL -o mayaca_sellowiana/cover_big.jpg "$BASE/cover_big.jpg"
+          curl -fsSL -o mayaca_sellowiana/cover_mini.jpg "$BASE/cover_mini.jpg"
+          curl -fsSL -o mayaca_sellowiana/05_params.jpg "$BASE/05_params.jpg"
+          curl -fsSL -o mayaca_sellowiana/06_light.jpg "$BASE/06_light.jpg"
+          file mayaca_sellowiana/*.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mayaca_sellowiana
+          git commit -m "Add Mayaca sellowiana Ozon card images"
+          git push
