@@ -1,0 +1,33 @@
+name: import-rotala-myanmar-images
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://rotala-myanmar.paluba-ozon-media.pages.dev
+          mkdir -p rotala_myanmar
+          files=(
+            mini_01_cover.jpg mini_02_youget.jpg mini_03_leaves.jpg mini_04_color.jpg
+            mini_05_params.jpg mini_06_light.jpg mini_07_water.jpg mini_08_farm.jpg
+            mini_10_plant.jpg mini_11_prop.jpg
+            big_01_cover.jpg big_02_youget.jpg big_03_leaves.jpg big_04_color.jpg
+            big_05_params.jpg big_06_light.jpg big_07_water.jpg big_08_farm.jpg
+            big_10_plant.jpg big_11_prop.jpg
+          )
+          for f in "${files[@]}"; do
+            curl -fsSL -o "rotala_myanmar/$f" "$BASE/$f"
+            file "rotala_myanmar/$f" | grep -q JPEG
+          done
+          ls -l rotala_myanmar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rotala_myanmar
+          git commit -m "Add Rotala Myanmar Ozon card images"
+          git push
