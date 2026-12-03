@@ -1,0 +1,24 @@
+name: import-cover-prot6
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://cover-prot.paluba-ozon-media.pages.dev
+          mkdir -p cover_2plus1
+          for f in c_6533278624_prot.jpg c_6533290375_prot.jpg c_6813440306_prot.jpg c_6840806819_prot.jpg c_6533269360_prot.jpg c_6533281129_prot.jpg; do
+            curl -fsSL --retry 4 -o "cover_2plus1/$f" "$BASE/$f"
+          done
+          file cover_2plus1/c_*_prot.jpg | grep -vq JPEG && exit 1 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cover_2plus1
+          git commit -m "Add 2+1 ribbon covers for 6 previously protected plant cards"
+          git push
