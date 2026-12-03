@@ -1,0 +1,25 @@
+name: import-yarobji-restore
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://yarobji-restore.paluba-ozon-media.pages.dev
+          mkdir -p yarobji_restore
+          for f in yar1_cover_restore1.jpg yar1_portion_restore1.jpg yar2_cover_restore1.jpg yar2_portion_restore1.jpg; do
+            curl -fsSL --retry 4 -o "yarobji_restore/$f" "$BASE/$f"
+            file "yarobji_restore/$f" | grep -q JPEG
+          done
+          test "$(ls yarobji_restore | wc -l)" -eq 4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yarobji_restore
+          git commit -m "Add restored Yarobji 1/2-shoot cover and portion images"
+          git push
