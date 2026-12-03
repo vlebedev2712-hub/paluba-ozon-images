@@ -1,0 +1,24 @@
+name: import-yarobji-2plus1
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://cover-yar.paluba-ozon-media.pages.dev
+          mkdir -p cover_2plus1
+          for f in yar_c_7127994007_n.jpg yar_c_7127994011_n.jpg yar_s4_7127994007_n.jpg yar_s4_7127994011_n.jpg; do
+            curl -fsSL --retry 4 -o "cover_2plus1/$f" "$BASE/$f"
+          done
+          file cover_2plus1/yar_*.jpg | grep -vq JPEG && exit 1 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cover_2plus1
+          git commit -m "Add Rotala Yarobji updated covers and portion slides"
+          git push
