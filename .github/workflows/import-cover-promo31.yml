@@ -1,0 +1,24 @@
+name: import-cover-promo31
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://cover-promo31.paluba-ozon-media.pages.dev
+          mkdir -p cover_promo31
+          curl -fsSL -o cover_promo31/myanmar_big_A.jpg "$BASE/myanmar_big_A.jpg"
+          curl -fsSL -o cover_promo31/sellowiana_big_C.jpg "$BASE/sellowiana_big_C.jpg"
+          file cover_promo31/*.jpg | grep -q JPEG
+          ls -l cover_promo31
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cover_promo31
+          git commit -m "Add cover promo 3+1 test images (Myanmar A, Sellowiana C)"
+          git push
