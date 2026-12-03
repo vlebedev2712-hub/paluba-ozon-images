@@ -1,0 +1,33 @@
+name: import-sagittaria-graminea-images
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit images
+        run: |
+          set -euo pipefail
+          BASE=https://sagittaria-graminea.paluba-ozon-media.pages.dev
+          mkdir -p sagittaria_graminea
+          files=(
+            mini_01_cover.jpg mini_02_2plus1.jpg mini_03_youget.jpg mini_04_leaves.jpg
+            mini_05_habit.jpg mini_06_params.jpg mini_07_light.jpg mini_08_water.jpg
+            mini_09_farm.jpg mini_10_plant.jpg mini_11_prop.jpg mini_13_where.jpg
+            big_01_cover.jpg big_02_2plus1.jpg big_03_youget.jpg big_04_leaves.jpg
+            big_05_habit.jpg big_06_params.jpg big_07_light.jpg big_08_water.jpg
+            big_09_farm.jpg big_10_plant.jpg big_11_prop.jpg big_13_where.jpg
+          )
+          for f in "${files[@]}"; do
+            curl -fsSL -A "Mozilla/5.0" -o "sagittaria_graminea/$f" "$BASE/$f"
+            file "sagittaria_graminea/$f" | grep -q JPEG
+          done
+          ls -l sagittaria_graminea
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sagittaria_graminea
+          git commit -m "Add Sagittaria graminea Ozon card images"
+          git push
