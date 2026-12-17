@@ -1,0 +1,27 @@
+name: import-elodea-mini-2vetochki
+on:
+  push:
+    paths:
+      - 'elodea_mini_2vetochki/_b64/**'
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          D=elodea_mini_2vetochki
+          for f in 00_cover_2vetochki 02_portion_2vetochki 04_green_2vetochki; do
+            base64 -d "$D/_b64/$f.jpg.b64" > "$D/$f.jpg"
+            file "$D/$f.jpg" | grep -q JPEG
+          done
+          git rm -r "$D/_b64"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -m "Add Elodea Mini 2-shoot cover and slides"
+          git push
