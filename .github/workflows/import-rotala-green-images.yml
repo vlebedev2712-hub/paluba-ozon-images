@@ -1,0 +1,33 @@
+name: import-rotala-green-images
+on:
+  push:
+    paths:
+      - 'rotala_green_b64/**'
+      - '.github/workflows/import-rotala-green-images.yml'
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          mkdir -p rotala_green
+          for f in rotala_green_b64/*.jpg.b64; do
+            out="rotala_green/$(basename "$f" .b64)"
+            base64 -d "$f" > "$out"
+            file "$out" | grep -q JPEG
+          done
+          for n in 02_2plus1 04_leaves 05_habit 06_params 07_light 08_water 09_farm 10_plant 11_prop 13_where; do
+            cp "rotala_green/v2_${n}.jpg" "rotala_green/v3_${n}.jpg"
+          done
+          ls -l rotala_green
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rotala_green
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Rotala green Ozon card images"
+          git push
