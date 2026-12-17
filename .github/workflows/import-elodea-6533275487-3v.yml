@@ -1,0 +1,24 @@
+name: import-elodea-6533275487-3v
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          D=elodea_6533275487_3v
+          for f in 01_cover_3vetochki 03_vy_poluchite_3vetochki_nobadge 05_sochnaya_zelen_3vetochki; do
+            base64 -d "$D/_b64/$f.jpg.b64" > "$D/$f.jpg"
+            file "$D/$f.jpg" | grep -q JPEG
+          done
+          git rm -r "$D/_b64"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -m "Add Elodea 6533275487 3-shoot cover and slides"
+          git push
