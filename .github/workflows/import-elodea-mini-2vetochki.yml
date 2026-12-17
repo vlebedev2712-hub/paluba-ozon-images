@@ -16,8 +16,9 @@ jobs:
           set -euo pipefail
           D=elodea_mini_2vetochki
           for f in 00_cover_2vetochki 02_portion_2vetochki 04_green_2vetochki; do
-            base64 -d "$D/_b64/$f.jpg.b64" > "$D/$f.jpg"
+            cat $(ls "$D/_b64/$f".part* | sort) | tr -d '\n\r ' | base64 -d > "$D/$f.jpg"
             file "$D/$f.jpg" | grep -q JPEG
+            md5sum "$D/$f.jpg"
           done
           git rm -r "$D/_b64"
           git config user.name "github-actions[bot]"
