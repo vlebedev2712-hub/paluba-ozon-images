@@ -30,4 +30,9 @@ jobs:
           git add rotala_green
           git diff --cached --quiet && exit 0
           git commit -m "Add Rotala green Ozon card images"
-          git push
+          for i in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 5
+            git pull --rebase origin main
+          done
+          exit 1
