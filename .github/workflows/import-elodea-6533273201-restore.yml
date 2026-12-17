@@ -1,0 +1,35 @@
+name: import-elodea-6533273201-restore
+on:
+  push:
+    paths:
+      - 'elodea_6533273201_restore_b64/**'
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          mkdir -p elodea_6533273201_restore
+          for f in 01_cover_2plus1 02_slide_2plus1 05_vy_poluchite_3vetochki; do
+            out="elodea_6533273201_restore/$f.jpg"
+            cat $(ls "elodea_6533273201_restore_b64/$f.jpg.b64".part* | sort) | tr -d '\n\r ' | base64 -d > "$out"
+            file "$out" | grep -q JPEG
+            md5sum "$out"
+          done
+          ls -l elodea_6533273201_restore
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add elodea_6533273201_restore
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Elodea 6533273201 restored 08.11 cover with 2+1 ribbon and slides"
+          for i in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 5
+            git pull --rebase origin main
+          done
+          exit 1
