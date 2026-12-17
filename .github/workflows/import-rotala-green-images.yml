@@ -22,7 +22,7 @@ jobs:
             file "$out" | grep -q JPEG
           done
           for n in 02_2plus1 04_leaves 05_habit 06_params 07_light 08_water 09_farm 10_plant 11_prop 13_where; do
-            cp "rotala_green/v2_${n}.jpg" "rotala_green/v3_${n}.jpg"
+            if [ -f "rotala_green/v2_${n}.jpg" ]; then cp "rotala_green/v2_${n}.jpg" "rotala_green/v3_${n}.jpg"; fi
           done
           ls -l rotala_green
           git config user.name "github-actions[bot]"
