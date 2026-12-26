@@ -1,0 +1,35 @@
+name: import-juncus-update-images
+on:
+  push:
+    paths:
+      - 'juncus_update_b64/**'
+      - '.github/workflows/import-juncus-update-images.yml'
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          mkdir -p juncus_update
+          for f in juncus_update_b64/*.jpg.b64; do
+            out="juncus_update/$(basename "$f" .b64)"
+            base64 -d "$f" > "$out"
+            file "$out" | grep -q JPEG
+          done
+          ls -l juncus_update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add juncus_update
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Juncus Ozon card covers"
+          for i in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 5
+            git pull --rebase origin main
+          done
+          exit 1
