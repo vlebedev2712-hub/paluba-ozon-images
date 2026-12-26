@@ -1,0 +1,35 @@
+name: decode-nayas3-6533288804-fix
+on:
+  push:
+    paths:
+      - 'nayas3_6533288804_fix_b64/**'
+  workflow_dispatch:
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit images
+        run: |
+          set -euo pipefail
+          mkdir -p nayas3_6533288804_fix
+          for f in 01_cover_2plus1 02_slide_2plus1; do
+            out="nayas3_6533288804_fix/$f.jpg"
+            cat $(ls "nayas3_6533288804_fix_b64/$f.jpg.b64".part* | sort) | tr -d '\n\r ' | base64 -d > "$out"
+            file "$out" | grep -q JPEG
+            md5sum "$out"
+          done
+          ls -l nayas3_6533288804_fix
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nayas3_6533288804_fix
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Najas 3 6533288804 cover with 2+1 ribbon and 2+1 slide"
+          for i in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 5
+            git pull --rebase origin main
+          done
+          exit 1
