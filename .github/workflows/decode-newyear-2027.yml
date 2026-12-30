@@ -1,0 +1,33 @@
+name: decode-newyear-2027
+on:
+  push:
+    paths:
+      - 'newyear_2027_b64/**'
+  workflow_dispatch:
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and commit New Year slide
+        run: |
+          set -euo pipefail
+          test -d newyear_2027_b64
+          mkdir -p newyear_2027
+          out="newyear_2027/newyear_2027_b_8e0a9db34c9d.jpg"
+          cat newyear_2027_b64/slide.jpg.b64.part* | base64 -d > "$out"
+          echo "8e0a9db34c9d8c8a7e110442a1858f670e552eb6c042142e171bfc0f1914c794  $out" | sha256sum -c -
+          file "$out" | grep -q JPEG
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$out"
+          git rm -r newyear_2027_b64
+          git commit -m "Add New Year 2027 delivery notice slide B"
+          for i in 1 2 3 4 5 6; do
+            if git push; then exit 0; fi
+            sleep 5
+            git pull --rebase origin main
+          done
+          exit 1
